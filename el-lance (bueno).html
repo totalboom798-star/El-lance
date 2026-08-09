@@ -1,0 +1,1907 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El Lance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #13110c;
+    --panel: #1c1913;
+    --panel-border: #332c1e;
+    --gold: #c9a227;
+    --gold-bright: #e6c765;
+    --silver: #b7bec3;
+    --bronze: #9a6a3a;
+    --olive: #4c5c34;
+    --olive-bright: #7c9459;
+    --paper: #ede3d0;
+    --muted: #9c9683;
+    --danger: #8c4630;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(ellipse at 50% -10%, rgba(76,92,52,0.22), transparent 60%),
+      var(--bg);
+    color:var(--paper);
+    font-family:'EB Garamond', serif;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    padding:32px 16px 60px;
+  }
+  .stage{ width:100%; max-width:640px; }
+
+  .eyebrow{
+    font-family:'Cormorant Garamond',serif;
+    font-weight:600;
+    text-transform:uppercase;
+    letter-spacing:0.14em;
+    font-size:14px;
+    color:var(--gold-bright);
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:14px;
+  }
+  .eyebrow .dot{ color:var(--muted); }
+
+  .scoreboard{
+    display:flex;
+    align-items:center;
+    gap:18px;
+    background:var(--panel);
+    border:1px solid var(--panel-border);
+    border-radius:10px;
+    padding:14px 16px;
+    margin-bottom:18px;
+  }
+  .stat{ flex:1; min-width:0; }
+  .stat-label{
+    font-family:'Cormorant Garamond',serif;
+    font-weight:600;
+    font-size:12px;
+    letter-spacing:0.09em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-bottom:5px;
+  }
+  .piezas-num{
+    font-family:'JetBrains Mono',monospace;
+    font-weight:700;
+    font-size:26px;
+    color:var(--gold-bright);
+  }
+
+  .card{
+    background:var(--panel);
+    border:1px solid var(--panel-border);
+    border-radius:14px;
+    padding:28px 26px 24px;
+    box-shadow:0 20px 50px -25px rgba(0,0,0,0.6);
+  }
+  .card h1{
+    font-family:'Cormorant Garamond',serif;
+    font-weight:700;
+    font-size:26px;
+    letter-spacing:0.01em;
+    margin:0 0 14px;
+    color:var(--paper);
+  }
+  .card p{
+    font-size:17px;
+    line-height:1.6;
+    color:var(--paper);
+    margin:0 0 12px;
+  }
+  .card p.flavor{ color:var(--muted); font-style:italic; font-size:15px; }
+
+  .choices{ margin-top:22px; display:flex; flex-direction:column; gap:10px; }
+  .choice-btn{
+    text-align:left;
+    background:#15130d;
+    border:1px solid var(--panel-border);
+    border-left:3px solid var(--gold);
+    color:var(--paper);
+    font-family:'EB Garamond',serif;
+    font-size:16px;
+    padding:13px 16px;
+    border-radius:6px;
+    cursor:pointer;
+    transition:background .15s ease, border-color .15s ease, transform .1s ease;
+  }
+  .choice-btn:hover{ background:#1c1810; border-left-color:var(--gold-bright); }
+  .choice-btn:active{ transform:scale(0.99); }
+  .choice-btn:focus-visible{ outline:2px solid var(--gold-bright); outline-offset:2px; }
+  .choice-btn .tag{
+    display:block;
+    font-family:'Cormorant Garamond',serif;
+    font-weight:600;
+    font-size:11.5px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-bottom:4px;
+  }
+
+  .primary-btn{
+    font-family:'Cormorant Garamond',serif;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    font-size:15px;
+    font-weight:700;
+    background:var(--gold);
+    color:#1a1509;
+    border:none;
+    border-radius:8px;
+    padding:14px 22px;
+    cursor:pointer;
+    transition:background .15s ease;
+  }
+  .primary-btn:hover{ background:var(--gold-bright); }
+  .primary-btn:focus-visible{ outline:2px solid var(--paper); outline-offset:2px; }
+  .primary-btn:disabled{ opacity:.4; cursor:not-allowed; }
+
+  input.name-input{
+    width:100%;
+    font-family:'EB Garamond',serif;
+    font-size:17px;
+    background:#0b0a06;
+    border:1px solid var(--panel-border);
+    color:var(--paper);
+    border-radius:6px;
+    padding:12px 14px;
+    margin:16px 0 22px;
+  }
+  input.name-input:focus-visible{ outline:2px solid var(--gold-bright); }
+
+  .hidden{ display:none !important; }
+
+  .title-block{ text-align:center; margin-bottom:6px; }
+  .title-block .kicker{
+    font-family:'Cormorant Garamond',serif;
+    font-weight:600;
+    letter-spacing:0.22em;
+    text-transform:uppercase;
+    font-size:13px;
+    color:var(--muted);
+  }
+  .title-block h1{
+    font-family:'Cormorant Garamond',serif;
+    font-size:44px;
+    font-weight:700;
+    letter-spacing:0.01em;
+    margin:8px 0 4px;
+    background:linear-gradient(180deg,var(--gold-bright),var(--bronze));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  .title-block p{ color:var(--muted); font-size:16px; margin-top:4px;}
+
+  .log{
+    margin-top:10px;
+    font-size:14.5px;
+    color:var(--gold-bright);
+    font-family:'EB Garamond',serif;
+    font-style:italic;
+    min-height:18px;
+  }
+
+  .stats-total{
+    text-align:center;
+    font-family:'Cormorant Garamond',serif;
+    font-weight:700;
+    font-size:22px;
+    color:var(--gold-bright);
+    margin:6px 0 18px;
+  }
+  .result-details{
+    margin-top:16px;
+    border-top:1px dashed var(--panel-border);
+    padding-top:14px;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8px 18px;
+  }
+  .result-details .row{ display:flex; justify-content:space-between; font-family:'JetBrains Mono',monospace; font-size:13px; }
+  .result-details .row span:first-child{ color:var(--muted); }
+  .result-tally{
+    font-family:'Cormorant Garamond',serif;
+    font-weight:600;
+    font-size:15px;
+    color:var(--gold-bright);
+    margin-top:12px;
+  }
+
+  .species-group{
+    border:1px solid var(--panel-border);
+    border-radius:8px;
+    margin-bottom:10px;
+    overflow:hidden;
+  }
+  .species-group summary{
+    cursor:pointer;
+    list-style:none;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:12px 14px;
+    background:#15130d;
+    font-family:'Cormorant Garamond',serif;
+    font-weight:600;
+    font-size:16px;
+  }
+  .species-group summary::-webkit-details-marker{ display:none; }
+  .species-group summary .count{
+    font-family:'JetBrains Mono',monospace;
+    color:var(--gold-bright);
+    font-size:14px;
+  }
+  .species-group .kill-item{
+    padding:10px 14px;
+    border-top:1px dashed var(--panel-border);
+    font-family:'JetBrains Mono',monospace;
+    font-size:12.5px;
+    color:var(--muted);
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+  }
+  .species-group .kill-item span:first-child{ color:var(--paper); }
+
+  .ranking-block{ margin-bottom:22px; }
+  .ranking-block h2{
+    font-family:'Cormorant Garamond',serif;
+    font-weight:700;
+    font-size:17px;
+    color:var(--gold-bright);
+    margin:0 0 10px;
+  }
+  .ranking-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    gap:10px;
+    padding:8px 0;
+    border-bottom:1px dashed var(--panel-border);
+    font-size:14px;
+  }
+  .ranking-row:last-child{ border-bottom:none; }
+  .ranking-row .pos{
+    font-family:'JetBrains Mono',monospace;
+    color:var(--muted);
+    margin-right:8px;
+  }
+  .ranking-row .valor{
+    font-family:'JetBrains Mono',monospace;
+    color:var(--gold-bright);
+    white-space:nowrap;
+  }
+
+  /* --- Mapa --- */
+  .map-wrap{
+    background:var(--panel);
+    border:1px solid var(--panel-border);
+    border-radius:14px;
+    padding:16px 20px 16px;
+    margin:18px 0;
+  }
+  .map-img-wrap{ position:relative; width:100%; }
+  .map-img-wrap img{ width:100%; height:auto; display:block; }
+
+  .pin{
+    position:absolute;
+    width:15px; height:15px;
+    border-radius:50%;
+    background:var(--muted);
+    border:1.5px solid #0b0a06;
+    cursor:pointer;
+    padding:0;
+    transform:translate(-50%,-50%);
+    transition:background .15s ease, box-shadow .15s ease;
+  }
+  .pin:hover, .pin.selected{ background:var(--gold-bright); box-shadow:0 0 0 5px rgba(230,199,101,0.22); }
+  .pin .pin-label{
+    position:absolute;
+    left:50%;
+    transform:translateX(-50%);
+    font-family:'Cormorant Garamond',serif;
+    font-weight:600;
+    font-size:11px;
+    color:var(--paper);
+    white-space:nowrap;
+    pointer-events:none;
+  }
+  .pin .pin-label.above{ bottom:20px; }
+  .pin .pin-label.below{ top:20px; }
+
+  .map-caption{
+    text-align:center; color:var(--muted); font-size:12.5px; font-style:italic;
+    margin:10px 0 4px;
+  }
+
+  .region-confirm{ margin-top:14px; }
+  .region-confirm .region-name{
+    font-family:'Cormorant Garamond',serif; font-weight:700; font-size:20px; color:var(--gold-bright);
+    margin-bottom:6px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .bar-fill{ transition:none; }
+  }
+  @media (max-width:420px){
+    .card{ padding:22px 18px 20px; }
+    .title-block h1{ font-size:34px; }
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <!-- MAPA / INICIO -->
+  <div id="start-screen">
+    <div class="title-block">
+      <div class="kicker">Modo carrera · Caza mayor en España</div>
+      <h1>El Lance</h1>
+      <p>Elige tu tierra. Cada zona tiene su pieza mayor.</p>
+    </div>
+    <div class="card">
+      <p>Antes de empezar, elige dónde vas a cazar. Cada zona tiene su propio terreno y su propia pieza de caza mayor característica: no es lo mismo recechar en roca alta que esperar en un puesto de montería bajo la dehesa.</p>
+      <div class="map-wrap">
+        <div class="map-img-wrap">
+          <img src="data:image/png;base64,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" alt="Mapa de España" draggable="false">
+          <div id="pins-layer"></div>
+        </div>
+        <p class="map-caption">Toca una zona para ver su pieza de caza mayor</p>
+      </div>
+
+      <div id="region-confirm" class="region-confirm hidden">
+        <div class="region-name" id="region-name">—</div>
+        <p id="region-desc" class="flavor"></p>
+        <input id="player-name" class="name-input" type="text" placeholder="Tu nombre de cazador" maxlength="24">
+        <p id="name-error" class="flavor hidden" style="color:var(--danger); margin-top:-14px; margin-bottom:16px;">Ponle un nombre a tu cazador para poder empezar.</p>
+        <button class="primary-btn" id="btn-start">Empezar la batida</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PARTIDA -->
+  <div id="game-screen" class="hidden">
+    <div class="eyebrow"><span id="eyebrow-jornada"></span><span class="dot">·</span><span id="eyebrow-lugar"></span><span class="dot">·</span><span id="eyebrow-modalidad"></span></div>
+    <div class="scoreboard">
+      <div class="stat">
+        <div class="stat-label">Piezas cobradas</div>
+        <div class="piezas-num" id="num-piezas">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Medallas</div>
+        <div class="piezas-num" id="num-medallas" style="font-size:16px;">🥇 0 &nbsp; 🥈 0 &nbsp; 🥉 0</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h1 id="event-title"></h1>
+      <p id="event-text"></p>
+      <div class="choices" id="choices"></div>
+      <div class="log" id="turn-log"></div>
+    </div>
+  </div>
+
+  <!-- FINAL -->
+  <div id="end-screen" class="hidden">
+    <div class="title-block">
+      <div class="kicker">Fin de la temporada</div>
+      <h1 id="end-title">—</h1>
+    </div>
+    <div class="card">
+      <p id="end-text" style="text-align:center;"></p>
+      <div id="final-continue" style="text-align:center; margin-top:20px;">
+        <button class="primary-btn" id="btn-ver-stats">Ver mis resultados</button>
+      </div>
+      <div id="final-stats" class="hidden">
+        <div class="stats-total" id="stats-total">—</div>
+        <div id="medallas-breakdown"></div>
+        <div id="species-breakdown"></div>
+        <div style="margin-top:24px; text-align:center; display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+          <button class="primary-btn" id="btn-ver-ranking">Ver clasificación</button>
+          <button class="primary-btn" id="btn-restart">Empezar otra temporada</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CLASIFICACIÓN GLOBAL (guardada en este navegador) -->
+  <div id="ranking-screen" class="hidden">
+    <div class="title-block">
+      <div class="kicker">Historial de este navegador</div>
+      <h1>Clasificación</h1>
+    </div>
+    <div class="card">
+      <p class="flavor" style="text-align:center;">Clasificación global: suma las partidas de todo el mundo que juegue con este enlace, sea cual sea su ordenador o móvil.</p>
+      <p id="ranking-loading" class="flavor" style="text-align:center; display:none;">Cargando clasificación...</p>
+      <div id="ranking-content"></div>
+      <div style="margin-top:24px; text-align:center;">
+        <button class="primary-btn" id="btn-ranking-volver">Volver</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function cap(str){ return str.charAt(0).toUpperCase()+str.slice(1); }
+function rand(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
+
+/* ---------- Especies de caza mayor (datos reales, fecaza.com) ---------- */
+const SPECIES = {
+  jabali:      { nombre:'jabalí',            art:'el', artInd:'un',  modalidades:['monteria','rececho'], peso:10, edadMin:2, edadMax:7,  crece:false },
+  corzo:       { nombre:'corzo',             art:'el', artInd:'un',  modalidades:['monteria','rececho'], peso:8,  edadMin:2, edadMax:8,  crece:true },
+  ciervo:      { nombre:'ciervo',            art:'el', artInd:'un',  modalidades:['monteria','rececho'], peso:8,  edadMin:3, edadMax:12, crece:true },
+  muflon:      { nombre:'muflón',            art:'el', artInd:'un',  modalidades:['monteria','rececho'], peso:5,  edadMin:2, edadMax:9,  crece:true },
+  gamo:        { nombre:'gamo',              art:'el', artInd:'un',  modalidades:['rececho'],            peso:5,  edadMin:2, edadMax:9,  crece:true },
+  cabraMontes: { nombre:'cabra montés',      art:'la', artInd:'una', modalidades:['rececho'],            peso:4,  edadMin:3, edadMax:11, crece:true },
+  rebecoCant:  { nombre:'rebeco cantábrico', art:'el', artInd:'un',  modalidades:['rececho'],            peso:3,  edadMin:2, edadMax:10, crece:true },
+  sarrio:      { nombre:'sarrio',            art:'el', artInd:'un',  modalidades:['rececho'],            peso:3,  edadMin:2, edadMax:10, crece:true },
+  arrui:       { nombre:'arruí',             art:'el', artInd:'un',  modalidades:['rececho'],            peso:3,  edadMin:2, edadMax:9,  crece:true }
+};
+
+/* ---------- Zonas y su caza mayor característica ---------- */
+/* cx, cy en porcentaje sobre la imagen del mapa (0-100) */
+const REGIONS = [
+  { id:'galicia', name:'Galicia', cx:15.0, cy:24.0,
+    principal:{nombre:'jabalí', art:'el', artInd:'un'},
+    secundario:{nombre:'corzo', art:'el', artInd:'un'},
+    especies:['jabali','corzo'],
+    terreno:'el monte bajo y los eucaliptales',
+    paisaje:'El terreno son los montes de O Courel y As Ancares: robledal cerrado, eucaliptales y niebla casi todo el año.' },
+  { id:'cantabrica', name:'Cordillera Cantábrica', cx:35.6, cy:26.9,
+    principal:{nombre:'rebeco cantábrico', art:'el', artInd:'un'},
+    secundario:{nombre:'jabalí', art:'el', artInd:'un'},
+    especies:['rebecoCant','jabali','corzo'],
+    nota:'En Somiedo, además, es una de las pocas zonas de España donde el rebeco también se caza en batida.',
+    terreno:'el roquedo y la niebla',
+    paisaje:'Aquí manda la piedra: los roquedos calizos de los Picos de Europa y las brañas de Somiedo, casi siempre con niebla.' },
+  { id:'pirineos', name:'Pirineo', cx:78.4, cy:29.9,
+    principal:{nombre:'sarrio', art:'el', artInd:'un'},
+    secundario:{nombre:'jabalí', art:'el', artInd:'un'},
+    especies:['sarrio','jabali','corzo'],
+    terreno:'la roca alta y la nieve',
+    paisaje:'El paisaje son los circos glaciares de Ordesa y la roca desnuda por encima de los dos mil metros.' },
+  { id:'castillaleon', name:'Castilla y León', cx:33.3, cy:42.1,
+    principal:{nombre:'ciervo', art:'el', artInd:'un'},
+    secundario:{nombre:'corzo', art:'el', artInd:'un'},
+    terciario:{nombre:'cabra montés', art:'la', artInd:'una'},
+    especies:['ciervo','corzo','cabraMontes','jabali'],
+    terreno:'el robledal y el páramo',
+    paisaje:'Aquí conviven dos paisajes muy distintos: los berrocales de granito de Sierra de Gredos, al sur, y los robledales de la Sierra de la Culebra, cerca de Zamora, al norte.' },
+  { id:'extremadura', name:'Extremadura', cx:30.4, cy:56.7,
+    principal:{nombre:'ciervo', art:'el', artInd:'un'},
+    secundario:{nombre:'jabalí', art:'el', artInd:'un'},
+    terciario:{nombre:'cabra montés', art:'la', artInd:'una'},
+    especies:['ciervo','jabali','cabraMontes','corzo'],
+    terreno:'la dehesa de encinas',
+    paisaje:'El terreno es la dehesa extremeña de encinas y alcornoques, muy parecida a la de Monfragüe.' },
+  { id:'clm', name:'Castilla-La Mancha', cx:44.2, cy:55.9,
+    principal:{nombre:'ciervo', art:'el', artInd:'un'},
+    secundario:{nombre:'gamo', art:'el', artInd:'un'},
+    terciario:{nombre:'cabra montés', art:'la', artInd:'una'},
+    especies:['ciervo','gamo','cabraMontes','jabali','corzo'],
+    terreno:'el monte mediterráneo y el jaral',
+    paisaje:'Aquí el monte mediterráneo de los Montes de Toledo se parece mucho al de Cabañeros, con jarales, pastizales y mucho gamo.' },
+  { id:'sierramorena', name:'Sierra Morena', cx:43.1, cy:69.1,
+    principal:{nombre:'ciervo', art:'el', artInd:'un'},
+    secundario:{nombre:'arruí', art:'el', artInd:'un'},
+    terciario:{nombre:'cabra montés', art:'la', artInd:'una'},
+    especies:['ciervo','arrui','cabraMontes','jabali','corzo'],
+    terreno:'el monte de alcornoques',
+    paisaje:'El paisaje es el monte de alcornoques y jarales de Sierra Morena, muy similar al de Sierra de Andújar.' },
+  { id:'ronda', name:'Serranía de Ronda', cx:36.3, cy:78.0,
+    principal:{nombre:'muflón', art:'el', artInd:'un'},
+    secundario:{nombre:'gamo', art:'el', artInd:'un'},
+    terciario:{nombre:'cabra montés', art:'la', artInd:'una'},
+    especies:['muflon','gamo','cabraMontes','jabali','corzo'],
+    terreno:'el roquedo calizo',
+    paisaje:'El terreno es el roquedo calizo de la Sierra de las Nieves, con pinsapares que casi no existen en ningún otro sitio de España.' }
+];
+
+const EDAD_INICIO = 18;
+
+/* ---------- Estado ---------- */
+let state = {};
+function resetState(){
+  state = {
+    name: '',
+    region: null,
+    edad: EDAD_INICIO - 1,
+    edadFinal: rand(60,70),
+    registro: [],
+    enEspera: [],
+    modalidadBase: Math.random() < 0.5 ? 'monteria' : 'rececho',
+    ultimoCambioTendencia: -99,
+    notaAnioAnterior: '',
+    piezasEsteAnio: 0,
+    regionTemporal: null,
+    premiumEsteEncuentro: false,
+    experienciaMax: 0.10 + Math.random()*0.10,
+    lanceDelAnio: 1,
+    modalidadEsteAnio: null,
+    huboEncuentroEsteAnio: false,
+    modificadores: [],
+    eventosVidaUsados: [],
+    partidaGuardada: false,
+    ended: false
+  };
+}
+
+/* Modificadores de vida: factor interno, nunca mostrado al jugador. Sucesos aleatorios
+   (comprar un rifle, romperse una pierna, que te dejen un reclamo...) que suben o bajan
+   un poco la puntería, el sigilo o la suerte de que aparezca algo, de forma temporal o
+   permanente según el suceso. */
+function sumaModificador(tipo){
+  return state.modificadores
+    .filter(m => m.tipo === tipo && (m.hastaEdad === null || m.hastaEdad >= state.edad))
+    .reduce((a,m)=> a+m.valor, 0);
+}
+function bonusAcierto(){ return sumaModificador('acierto'); }
+function bonusAparicion(){ return sumaModificador('aparicion'); }
+function bonusSigilo(){ return sumaModificador('sigilo'); }
+
+/* Experiencia: factor interno, nunca mostrado al jugador. Crece poco a poco con los años
+   de carrera y da un empujón (pequeño y variable según la partida) tanto a la puntería
+   como al sigilo al acercarse, simulando la mano que da la costumbre. */
+function bonusExperiencia(){
+  const transcurridos = Math.max(0, state.edad - EDAD_INICIO);
+  const totalCarrera = Math.max(1, state.edadFinal - EDAD_INICIO);
+  const progreso = Math.min(1, transcurridos / totalCarrera);
+  return state.experienciaMax * progreso;
+}
+
+function regionActiva(){ return state.regionTemporal || state.region; }
+
+/* ---------- Mapa: construir chinchetas sobre la imagen ---------- */
+const pinsLayer = document.getElementById('pins-layer');
+REGIONS.forEach(R=>{
+  const btn = document.createElement('button');
+  btn.className = 'pin';
+  btn.type = 'button';
+  btn.setAttribute('data-id', R.id);
+  btn.style.left = R.cx + '%';
+  btn.style.top = R.cy + '%';
+  btn.setAttribute('aria-label', R.name);
+
+  const label = document.createElement('span');
+  label.className = 'pin-label below';
+  label.textContent = R.name;
+  btn.appendChild(label);
+
+  btn.addEventListener('click', ()=> selectRegion(R.id));
+  pinsLayer.appendChild(btn);
+});
+
+function selectRegion(id){
+  const R = REGIONS.find(r=>r.id===id);
+  state.region = R;
+  document.querySelectorAll('#pins-layer .pin').forEach(p=>{
+    p.classList.toggle('selected', p.getAttribute('data-id') === id);
+  });
+  document.getElementById('region-name').textContent = R.name;
+  let desc = `Aquí la pieza reina es ${R.principal.art} ${R.principal.nombre}, y también se cría ${R.secundario.art} ${R.secundario.nombre}`;
+  if(R.terciario) desc += `, además de ${R.terciario.artInd} ${R.terciario.nombre}`;
+  desc += `, entre otros animales. ${R.paisaje}`;
+  document.getElementById('region-desc').textContent = desc;
+  document.getElementById('region-confirm').classList.remove('hidden');
+}
+
+/* ---------- Utilidades de especies/modalidad ---------- */
+const el = id => document.getElementById(id);
+
+function especiePermitida(key, region, modalidad){
+  const info = SPECIES[key];
+  if(info.modalidades.includes(modalidad)) return true;
+  /* Excepción real: en Somiedo (Cordillera Cantábrica) el rebeco también se caza en batida */
+  if(key === 'rebecoCant' && region.id === 'cantabrica' && modalidad === 'monteria') return true;
+  return false;
+}
+
+function poolDisponible(region, modalidad){
+  return region.especies
+    .filter(key => especiePermitida(key, region, modalidad))
+    .map(key => ({ key, info: SPECIES[key] }));
+}
+
+function elegirEspecie(pool){
+  const total = pool.reduce((a,p)=>a+p.info.peso, 0);
+  let r = Math.random()*total;
+  for(const p of pool){ r -= p.info.peso; if(r <= 0) return p; }
+  return pool[pool.length-1];
+}
+
+function updateHeader(modalidad){
+  el('eyebrow-jornada').textContent = `${state.edad} años`;
+  el('eyebrow-lugar').textContent = regionActiva().name;
+  el('eyebrow-modalidad').textContent = modalidad === 'monteria' ? 'Montería' : (modalidad === 'rececho' ? 'Rececho' : '—');
+  el('num-piezas').textContent = state.registro.length;
+  const m = { Oro:0, Plata:0, Bronce:0 };
+  state.registro.forEach(k=>{ if(k.medalla) m[k.medalla]++; });
+  el('num-medallas').innerHTML = `🥇 ${m.Oro} &nbsp; 🥈 ${m.Plata} &nbsp; 🥉 ${m.Bronce}`;
+}
+
+function limpiarTarjeta(){
+  el('turn-log').textContent = '';
+}
+
+/* ---------- Flujo del año ---------- */
+function nuevoAnio(){
+  if(state.ended) return;
+  state.edad += 1;
+  state.piezasEsteAnio = 0;
+  state.regionTemporal = null;
+  state.premiumEsteEncuentro = false;
+  state.lanceDelAnio = 1;
+  state.huboEncuentroEsteAnio = false;
+  if(state.edad > state.edadFinal){ endGame(); return; }
+
+  if(state.edad === EDAD_INICIO){ renderIntroPrimerAnio(state.modalidadBase); return; }
+
+  const puedeTendencia = (state.edad - EDAD_INICIO) >= 3 && (state.edad - state.ultimoCambioTendencia) >= 6 && Math.random() < 0.10;
+  const puedeInvitacion = !puedeTendencia && Math.random() < 0.13;
+  const puedeEventoVida = !puedeTendencia && !puedeInvitacion && Math.random() < 0.12;
+
+  if(puedeTendencia) renderEventoCambio();
+  else if(puedeInvitacion) renderEventoInvitacion();
+  else if(puedeEventoVida) renderEventoVidaSiPosible();
+  else renderIntroAnio(state.modalidadBase);
+}
+
+const TEXTOS_PRIMER_ANIO_MONTERIA = [
+  'A tus 18 años, sales por primera vez de montería, con la rehala y el resto de la partida.',
+  'Con 18 años recién cumplidos, empiezas tu vida de cazador: hoy, tu primera montería.',
+  'Tienes 18 años y hoy es tu primer día como cazador de pleno derecho. Te toca montería.'
+];
+const TEXTOS_PRIMER_ANIO_RECECHO = [
+  'A tus 18 años, sales por primera vez a recechar solo, sin nadie que te lleve de la mano.',
+  'Con 18 años recién cumplidos, empiezas tu vida de cazador: hoy, tu primer rececho en solitario.',
+  'Tienes 18 años y hoy es tu primer día como cazador por tu cuenta. Te toca rececho.'
+];
+
+function renderIntroPrimerAnio(modalidad){
+  updateHeader(null);
+  el('event-title').textContent = `${state.edad} años`;
+  el('event-text').textContent = modalidad === 'monteria' ? pick(TEXTOS_PRIMER_ANIO_MONTERIA) : pick(TEXTOS_PRIMER_ANIO_RECECHO);
+  el('turn-log').textContent = '';
+
+  const container = el('choices');
+  container.innerHTML = '';
+  const btn = document.createElement('button');
+  btn.className = 'choice-btn';
+  btn.innerHTML = `<span class="tag">Continuar</span>Salir al monte`;
+  btn.addEventListener('click', ()=> irAEncuentro(modalidad));
+  container.appendChild(btn);
+}
+
+const TEXTOS_INTRO_MONTERIA = [
+  'Este año sigues saliendo sobre todo a monterías, con la rehala y el resto de puestos.',
+  'Sigues de montería en montería este año, entre ladridos de la rehala y esperas en el puesto.',
+  'Otro año más repartido entre monterías, con el resto de la partida.'
+];
+const TEXTOS_INTRO_RECECHO = [
+  'Este año sigues cazando sobre todo al rececho, por tu cuenta y a tu ritmo.',
+  'Sigues prefiriendo el rececho: salir solo, con calma, sin depender de nadie.',
+  'Otro año más recorriendo el monte por tu cuenta, al rececho.'
+];
+
+function renderIntroAnio(modalidad){
+  updateHeader(null);
+  el('event-title').textContent = `${state.edad} años`;
+  let texto = modalidad === 'monteria' ? pick(TEXTOS_INTRO_MONTERIA) : pick(TEXTOS_INTRO_RECECHO);
+  if(state.notaAnioAnterior) texto = state.notaAnioAnterior + ' ' + texto;
+  state.notaAnioAnterior = '';
+  el('event-text').textContent = texto;
+  el('turn-log').textContent = '';
+
+  const container = el('choices');
+  container.innerHTML = '';
+  const btn = document.createElement('button');
+  btn.className = 'choice-btn';
+  btn.innerHTML = `<span class="tag">Continuar</span>Salir al monte`;
+  btn.addEventListener('click', ()=> irAEncuentro(modalidad));
+  container.appendChild(btn);
+}
+
+function renderEventoCambio(){
+  updateHeader(null);
+  const baseActual = state.modalidadBase;
+  el('event-title').textContent = 'Un cambio de aires';
+  el('event-text').textContent = baseActual === 'rececho'
+    ? 'Un amigo te propone unirte a su rehala de forma habitual, año tras año. Es más ajetreo, pero también más piezas seguras.'
+    : 'Empiezas a cansarte del ajetreo de las monterías. Podrías pasar a recechar más por tu cuenta, con más calma.';
+  el('turn-log').textContent = '';
+
+  const container = el('choices');
+  container.innerHTML = '';
+
+  const nuevaBase = baseActual === 'rececho' ? 'monteria' : 'rececho';
+
+  const btnSi = document.createElement('button');
+  btnSi.className = 'choice-btn';
+  btnSi.innerHTML = baseActual === 'rececho'
+    ? `<span class="tag">Aceptar</span>Unirte a la rehala de forma habitual`
+    : `<span class="tag">Aceptar</span>Pasar a recechar más a menudo`;
+  btnSi.addEventListener('click', ()=>{
+    disableChoices();
+    state.modalidadBase = nuevaBase;
+    state.ultimoCambioTendencia = state.edad;
+    renderIntroCambioModalidad(nuevaBase);
+  });
+  container.appendChild(btnSi);
+
+  const btnNo = document.createElement('button');
+  btnNo.className = 'choice-btn';
+  btnNo.innerHTML = `<span class="tag">Declinar</span>Seguir como hasta ahora`;
+  btnNo.addEventListener('click', ()=>{
+    disableChoices();
+    el('turn-log').textContent = 'Sigues con lo de siempre.';
+    setTimeout(()=> irAEncuentro(state.modalidadBase), 900);
+  });
+  container.appendChild(btnNo);
+}
+
+function renderIntroCambioModalidad(nuevaBase){
+  updateHeader(null);
+  el('event-title').textContent = nuevaBase === 'monteria' ? 'Ahora cazas en montería' : 'Ahora cazas al rececho';
+  el('event-text').textContent = nuevaBase === 'monteria'
+    ? 'A partir de ahora sales sobre todo de montería: más gente, rehalas, puestos fijos y menos control sobre qué pieza te toca en cada tirada.'
+    : 'A partir de ahora sales sobre todo al rececho: irás solo o con un guía, a tu ritmo, decidiendo tú cada lance.';
+  el('turn-log').textContent = '';
+
+  const container = el('choices');
+  container.innerHTML = '';
+  const btn = document.createElement('button');
+  btn.className = 'choice-btn';
+  btn.innerHTML = `<span class="tag">Continuar</span>Salir al monte`;
+  btn.addEventListener('click', ()=> irAEncuentro(nuevaBase));
+  container.appendChild(btn);
+}
+
+const TEXTOS_INVITACION_MONTERIA = [
+  'Te invitan a una montería este año.',
+  'Un conocido te apunta a una montería este año.',
+  'Surge sitio en una montería y te avisan.'
+];
+const TEXTOS_INVITACION_RECECHO = [
+  'Te ofrecen un puesto suelto de rececho este año.',
+  'Un guía te ofrece un día de rececho este año.',
+  'Te dejan un cupo de rececho que ha quedado libre.'
+];
+const TEXTOS_INVITACION_OTRA_ZONA = [
+  R => `Te invitan a cazar en ${R.name}, lejos de tu zona habitual.`,
+  R => `Surge la oportunidad de cazar en ${R.name}, fuera de tu terreno de siempre.`,
+  R => `Un contacto te ofrece hueco en ${R.name}, en un coto que no es el tuyo.`
+];
+const TEXTOS_INVITACION_PREMIUM = [
+  (nombreModalidad, alternativa, R) => `Un organizador te ofrece ${nombreModalidad}${alternativa === 'monteria' ? ' privada' : ' privado'} en ${R.name}, de las que se preparan para asegurar buenos trofeos. Cuesta más caro, pero aseguran que no falla ni un año.`,
+  (nombreModalidad, alternativa, R) => `Te llega la oferta de ${nombreModalidad}${alternativa === 'monteria' ? ' organizada' : ' guiado'} en ${R.name}, de las que seleccionan bien los animales. No es barato, pero la fama la tienen ganada.`
+];
+const TEXTOS_ACEPTAR_INVITACION = [
+  'Aceptar la invitación',
+  'Apuntarte',
+  'Decir que sí'
+];
+
+function renderEventoInvitacion(){
+  updateHeader(null);
+  const base = state.modalidadBase;
+  const alternativa = base === 'rececho' ? 'monteria' : 'rececho';
+
+  const otrasRegiones = REGIONS.filter(r => r.id !== state.region.id);
+  const esOtraZona = otrasRegiones.length > 0 && Math.random() < 0.25;
+  const regionInvitacion = esOtraZona ? otrasRegiones[Math.floor(Math.random()*otrasRegiones.length)] : state.region;
+  const esPremium = Math.random() < 0.025;
+
+  let title, text;
+  const nombreModalidad = alternativa === 'monteria' ? 'una montería' : 'un rececho';
+  if(esPremium){
+    title = alternativa === 'monteria' ? 'Invitación a una montería privada' : 'Invitación a un rececho privado';
+    text = pick(TEXTOS_INVITACION_PREMIUM)(nombreModalidad, alternativa, regionInvitacion);
+  } else if(esOtraZona){
+    title = alternativa === 'monteria' ? 'Invitación a una montería fuera de casa' : 'Invitación a un rececho fuera de casa';
+    text = pick(TEXTOS_INVITACION_OTRA_ZONA)(regionInvitacion);
+  } else {
+    title = base === 'rececho' ? 'Invitación a una montería' : 'Un día de rececho';
+    text = base === 'rececho' ? pick(TEXTOS_INVITACION_MONTERIA) : pick(TEXTOS_INVITACION_RECECHO);
+  }
+  el('event-title').textContent = title;
+  el('event-text').textContent = text;
+  el('turn-log').textContent = '';
+
+  const container = el('choices');
+  container.innerHTML = '';
+
+  const btnAceptar = document.createElement('button');
+  btnAceptar.className = 'choice-btn';
+  btnAceptar.innerHTML = `<span class="tag">Aceptar</span>${pick(TEXTOS_ACEPTAR_INVITACION)}`;
+  btnAceptar.addEventListener('click', ()=>{
+    disableChoices();
+    state.regionTemporal = esOtraZona ? regionInvitacion : null;
+    state.premiumEsteEncuentro = esPremium;
+    el('turn-log').textContent = 'Aceptas la invitación.';
+    setTimeout(()=> irAEncuentro(alternativa), 900);
+  });
+  container.appendChild(btnAceptar);
+
+  const btnDeclinar = document.createElement('button');
+  btnDeclinar.className = 'choice-btn';
+  btnDeclinar.innerHTML = `<span class="tag">Declinar</span>Seguir con tu plan de siempre`;
+  btnDeclinar.addEventListener('click', ()=>{
+    disableChoices();
+    el('turn-log').textContent = 'Declinas y sigues con lo tuyo.';
+    setTimeout(()=> irAEncuentro(base), 900);
+  });
+  container.appendChild(btnDeclinar);
+}
+
+/* ---------- Sucesos de la vida del cazador ----------
+   Suben o bajan un poco la puntería, el sigilo o la suerte de que aparezca algo,
+   de forma temporal o permanente. Es un factor interno: el jugador solo ve la
+   narración, nunca los números. */
+const VIDA_EVENTOS = [
+  {
+    id: 'rifle_padre',
+    unico: true,
+    condicion: () => (state.edad - EDAD_INICIO) <= 8,
+    tipo: 'eleccion',
+    title: 'El rifle de tu padre',
+    text: 'Heredas el rifle de tu padre. No es el más moderno, pero tiene su historia. Tienes que decidir si te quedas con él o te compras uno normal.',
+    opciones: [
+      { tag:'Quedarte con el suyo', label:'Le tienes fe y parece que trae suerte, aunque ya no es muy preciso (+probabilidad de que aparezca algo, -probabilidad de acierto)',
+        aplicar: ()=>{
+          state.modificadores.push({ tipo:'aparicion', valor:0.05, hastaEdad:null, nombre:'rifle del padre' });
+          state.modificadores.push({ tipo:'acierto', valor:-0.03, hastaEdad:null, nombre:'rifle del padre (viejo)' });
+        } },
+      { tag:'Comprar uno normal', label:'Ni mejora ni empeora nada, pero pierdes esa conexión con el rifle de tu padre',
+        aplicar: ()=>{} }
+    ]
+  },
+  {
+    id: 'rifle_nuevo',
+    unico: true,
+    tipo: 'eleccion',
+    title: 'Un rifle nuevo',
+    text: 'Un armero te enseña dos opciones para renovar el material. Solo te llega el bolsillo para una.',
+    opciones: [
+      { tag:'Rifle ligero', label:'Más fácil de mover al acercarte (+probabilidad de acierto al acercarte)',
+        aplicar: ()=>{ state.modificadores.push({ tipo:'sigilo', valor:0.05, hastaEdad:null, nombre:'rifle ligero' }); } },
+      { tag:'Rifle de precisión', label:'Mucho más certero a distancia (+probabilidad de acierto al disparar)',
+        aplicar: ()=>{ state.modificadores.push({ tipo:'acierto', valor:0.05, hastaEdad:null, nombre:'rifle de precisión' }); } }
+    ]
+  },
+  {
+    id: 'reclamo_amigo',
+    unico: false,
+    tipo: 'eleccion',
+    title: 'Un reclamo prestado',
+    text: 'Un amigo te deja un reclamo que usa él. Dice que atrae mucho más de lo normal, pero reconoce que te puede confiar más de la cuenta.',
+    opciones: [
+      { tag:'Usarlo', label:'Atrae más piezas, pero te confías y tiras peor durante ese tiempo (+probabilidad de que aparezca algo, -probabilidad de acierto, unos años)',
+        aplicar: ()=>{
+          const anios = rand(3,5);
+          state.modificadores.push({ tipo:'aparicion', valor:0.08, hastaEdad: state.edad + anios, nombre:'reclamo prestado' });
+          state.modificadores.push({ tipo:'acierto', valor:-0.03, hastaEdad: state.edad + anios, nombre:'exceso de confianza con el reclamo' });
+        } },
+      { tag:'Rechazarlo', label:'Sigues cazando a tu manera, sin cambios',
+        aplicar: ()=>{} }
+    ]
+  },
+  {
+    id: 'material_optico',
+    unico: true,
+    tipo: 'eleccion',
+    title: 'Material óptico nuevo',
+    text: 'Te planteas renovar el material óptico. Dos opciones sobre la mesa, y solo puedes quedarte con una.',
+    opciones: [
+      { tag:'Telémetro', label:'Calculas mejor la distancia del tiro (+probabilidad de acierto al disparar)',
+        aplicar: ()=>{ state.modificadores.push({ tipo:'acierto', valor:0.04, hastaEdad:null, nombre:'telémetro' }); } },
+      { tag:'Prismáticos de gran angular', label:'Abarcas más terreno de un vistazo (+probabilidad de que aparezca algo)',
+        aplicar: ()=>{ state.modificadores.push({ tipo:'aparicion', valor:0.04, hastaEdad:null, nombre:'prismáticos de gran angular' }); } }
+    ]
+  },
+  {
+    id: 'curso_tiro',
+    unico: true,
+    condicion: () => (state.edad - EDAD_INICIO) >= 2,
+    tipo: 'eleccion',
+    title: 'Un cursillo de tiro',
+    text: 'Te ofrecen un cursillo de tiro de un fin de semana con un instructor. Aprenderías mucho, pero te quita tiempo de monte.',
+    opciones: [
+      { tag:'Apuntarte', label:'Se te queda el pulso más firme, aunque ese tiempo no lo pasas cazando (+probabilidad de acierto para siempre, -probabilidad de que aparezca algo este año)',
+        aplicar: ()=>{
+          state.modificadores.push({ tipo:'acierto', valor:0.04, hastaEdad:null, nombre:'cursillo de tiro' });
+          state.modificadores.push({ tipo:'aparicion', valor:-0.15, hastaEdad: state.edad, nombre:'tiempo perdido en el cursillo' });
+        } },
+      { tag:'No ir', label:'Sigues cazando como siempre, sin mejorar ni perder nada',
+        aplicar: ()=>{} }
+    ]
+  },
+  {
+    id: 'perro_rastreador',
+    unico: false,
+    tipo: 'eleccion',
+    title: 'Un perro que sabe lo suyo',
+    text: 'Un vecino te ofrece su perro rastreador para un par de temporadas. Encuentra rastro donde tú no ves nada, pero tienes que estar pendiente de él.',
+    opciones: [
+      { tag:'Aceptarlo', label:'Encuentras más piezas, pero te distrae y tiras algo peor (+probabilidad de que aparezca algo, -probabilidad de acierto, unos años)',
+        aplicar: ()=>{
+          const anios = rand(2,4);
+          state.modificadores.push({ tipo:'aparicion', valor:0.06, hastaEdad: state.edad + anios, nombre:'perro rastreador' });
+          state.modificadores.push({ tipo:'acierto', valor:-0.02, hastaEdad: state.edad + anios, nombre:'distracción del perro' });
+        } },
+      { tag:'Rechazarlo', label:'Sigues cazando solo, sin cambios',
+        aplicar: ()=>{} }
+    ]
+  },
+  {
+    id: 'rotura_pierna',
+    unico: false,
+    tipo: 'eleccion',
+    title: 'Una mala caída',
+    text: 'Un mal paso en el monte y te haces daño en la pierna. Tienes que decidir si fuerzas la marcha o guardas reposo.',
+    opciones: [
+      { tag:'Aguantar y salir igual', label:'Sales a cazar este año casi sin oportunidades, y la pierna tarda en curar del todo (-probabilidad de que aparezca algo este año, -probabilidad de acierto un tiempo)',
+        saltaAnio: false,
+        aplicar: ()=>{
+          state.modificadores.push({ tipo:'aparicion', valor:-0.35, hastaEdad: state.edad, nombre:'pierna dolorida' });
+          const anios = rand(1,2);
+          state.modificadores.push({ tipo:'acierto', valor:-0.04, hastaEdad: state.edad + anios, nombre:'pierna sin curar del todo' });
+        } },
+      { tag:'Guardar reposo total', label:'Este año no cazas nada, pero te recuperas del todo y sin secuelas',
+        saltaAnio: true,
+        aplicar: ()=>{} }
+    ]
+  },
+  {
+    id: 'problemas_vista',
+    unico: false,
+    tipo: 'eleccion',
+    title: 'La vista ya no es la misma',
+    text: 'Notas la vista más cansada. Los tiros largos te cuestan más que antes. El médico te habla de operarte.',
+    opciones: [
+      { tag:'Operarte', label:'Solucionas el problema del todo, pero pasas el año con poco tiempo de monte por la recuperación (-probabilidad de que aparezca algo este año)',
+        aplicar: ()=>{ state.modificadores.push({ tipo:'aparicion', valor:-0.25, hastaEdad: state.edad, nombre:'recuperación de la operación' }); } },
+      { tag:'Seguir como estás', label:'No pierdes tiempo de caza, pero la vista te va a fallar una temporada (-probabilidad de acierto, unos años)',
+        aplicar: ()=>{
+          const anios = rand(2,3);
+          state.modificadores.push({ tipo:'acierto', valor:-0.06, hastaEdad: state.edad + anios, nombre:'vista cansada' });
+        } }
+    ]
+  },
+  {
+    id: 'rifle_estropeado',
+    unico: false,
+    tipo: 'eleccion',
+    title: 'El rifle da problemas',
+    text: 'El rifle empieza a desviar el tiro. Puedes llevarlo al armero ya, o seguir cazando con él tal cual está.',
+    opciones: [
+      { tag:'Llevarlo al armero', label:'Lo dejan como nuevo, pero tarda un tiempo y pierdes algo de temporada (-probabilidad de que aparezca algo este año)',
+        aplicar: ()=>{ state.modificadores.push({ tipo:'aparicion', valor:-0.15, hastaEdad: state.edad, nombre:'rifle en el armero' }); } },
+      { tag:'Seguir cazando con él', label:'No pierdes ni un día de monte, pero el rifle sigue desviando (-probabilidad de acierto, uno o dos años)',
+        aplicar: ()=>{
+          const anios = rand(1,2);
+          state.modificadores.push({ tipo:'acierto', valor:-0.05, hastaEdad: state.edad + anios, nombre:'rifle desviado' });
+        } }
+    ]
+  },
+  {
+    id: 'temporada_liada',
+    unico: false,
+    tipo: 'eleccion',
+    title: 'Un año complicado',
+    text: 'Entre el trabajo y la familia, este tiempo te cuesta más salir al monte. Tienes que decidir cómo lo llevas.',
+    opciones: [
+      { tag:'Sacar tiempo como sea', label:'Sales igual, pero vas cansado y con prisas, y se te nota en el tiro (-probabilidad de acierto, unos años)',
+        aplicar: ()=>{
+          const anios = rand(1,3);
+          state.modificadores.push({ tipo:'acierto', valor:-0.04, hastaEdad: state.edad + anios, nombre:'cazando con prisas' });
+        } },
+      { tag:'Dejar la caza en segundo plano', label:'Sales mucho menos este tiempo (-probabilidad de que aparezca algo, unos años)',
+        aplicar: ()=>{
+          const anios = rand(1,3);
+          state.modificadores.push({ tipo:'aparicion', valor:-0.05, hastaEdad: state.edad + anios, nombre:'año complicado' });
+        } }
+    ]
+  }
+];
+
+function elegirEventoVida(){
+  const disponibles = VIDA_EVENTOS.filter(ev=>
+    (!ev.unico || !state.eventosVidaUsados.includes(ev.id)) &&
+    (!ev.condicion || ev.condicion())
+  );
+  if(disponibles.length === 0) return null;
+  return disponibles[Math.floor(Math.random()*disponibles.length)];
+}
+
+function renderEventoVidaSiPosible(){
+  const evento = elegirEventoVida();
+  if(!evento){ renderIntroAnio(state.modalidadBase); return; }
+  renderEventoVida(evento);
+}
+
+function renderEventoVida(evento){
+  updateHeader(null);
+  if(evento.unico) state.eventosVidaUsados.push(evento.id);
+
+  el('event-title').textContent = evento.title;
+  el('event-text').textContent = evento.text;
+  el('turn-log').textContent = '';
+
+  const container = el('choices');
+  container.innerHTML = '';
+
+  evento.opciones.forEach(opcion=>{
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.innerHTML = `<span class="tag">${opcion.tag}</span>${opcion.label}`;
+    btn.addEventListener('click', ()=>{
+      disableChoices();
+      opcion.aplicar();
+      if(opcion.saltaAnio){ nuevoAnio(); }
+      else { renderIntroAnio(state.modalidadBase); }
+    });
+    container.appendChild(btn);
+  });
+}
+
+/* ---------- Encuentro con la pieza ---------- */
+function irAEncuentro(modalidad){
+  state.modalidadEsteAnio = modalidad;
+
+  function sinSuerteEsteLance(){
+    if(state.lanceDelAnio === 1){
+      state.lanceDelAnio = 2;
+      irAEncuentro(modalidad);
+    } else {
+      if(!state.huboEncuentroEsteAnio) state.notaAnioAnterior = 'El año pasado no viste ninguna pieza.';
+      nuevoAnio();
+    }
+  }
+
+  let animalReaparecido = null;
+  if(modalidad === 'rececho' && state.enEspera.length){
+    for(let i=0; i<state.enEspera.length; i++){
+      const h = state.enEspera[i];
+      if(h.anioAgregado === state.edad) continue;
+      if(Math.random() < 0.45){ animalReaparecido = h; state.enEspera.splice(i,1); break; }
+    }
+    if(!animalReaparecido){
+      state.enEspera.forEach(h=>{ if(h.anioAgregado !== state.edad) h.diasSinAparecer = (h.diasSinAparecer||0) + 1; });
+      state.enEspera = state.enEspera.filter(h => h.diasSinAparecer < 4);
+    }
+  }
+
+  let especieKey, edad, esReaparicion = false, cambioNivel = false;
+  if(animalReaparecido){
+    especieKey = animalReaparecido.especieKey;
+    edad = animalReaparecido.edad;
+    esReaparicion = true;
+    cambioNivel = calidadTrofeo(especieKey, edad) !== calidadTrofeo(especieKey, animalReaparecido.edadOriginal);
+  } else {
+    const probEncuentro = Math.max(0.15, Math.min(0.95, 0.65 + bonusAparicion()));
+    const hayEncuentro = state.premiumEsteEncuentro || Math.random() < probEncuentro;
+    if(!hayEncuentro){ sinSuerteEsteLance(); return; }
+    const pool = poolDisponible(regionActiva(), modalidad);
+    if(pool.length === 0){ sinSuerteEsteLance(); return; }
+    const elegido = elegirEspecie(pool);
+    especieKey = elegido.key;
+    edad = rand(elegido.info.edadMin, elegido.info.edadMax);
+    if(state.premiumEsteEncuentro){
+      const info = elegido.info;
+      edad = rand(Math.ceil(info.edadMin + 0.7*(info.edadMax - info.edadMin)), info.edadMax);
+    }
+  }
+
+  state.huboEncuentroEsteAnio = true;
+
+  const posicion = state.premiumEsteEncuentro ? 'cerca' : (Math.random() < (modalidad === 'rececho' ? 0.4 : 0.3) ? 'cerca' : 'lejos');
+  renderEncuentro(modalidad, especieKey, edad, esReaparicion, posicion, cambioNivel);
+}
+
+/* ---------- Variedad de textos ---------- */
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+const TROFEO_DESC = {
+  bajo: ['un ejemplar joven, todavía sin desarrollar del todo', 'una pieza joven, con el trofeo apenas apuntando', 'un animal joven, se nota que le queda por crecer'],
+  medio: ['un ejemplar en plena madurez, de buen porte', 'una pieza hecha, con un trofeo ya interesante', 'un animal de buen tamaño, en un momento estupendo', 'un ejemplar adulto, aunque con un desarrollo de trofeo por debajo de lo normal'],
+  alto: ['un ejemplar viejo, con un trofeo espectacular', 'una pieza mayor, con un trofeo que no se ve todos los días', 'un animal veterano, cargado de años y de buen trofeo']
+};
+function calidadTrofeo(especieKey, edad){
+  const info = SPECIES[especieKey];
+  const rango = info.edadMax - info.edadMin;
+  const rel = rango > 0 ? (edad - info.edadMin) / rango : 0.5;
+  if(rel < 0.34) return 'bajo';
+  if(rel < 0.7) return 'medio';
+  return 'alto';
+}
+function descripcionTrofeo(especieKey, edad){ return pick(TROFEO_DESC[calidadTrofeo(especieKey, edad)]); }
+
+/* Medallas: coherentes con la calidad del trofeo. Un animal "bajo" (joven) nunca puede
+   tener medalla; cuanto mejor es el trofeo, más posibilidades hay, pero siguen siendo raras,
+   y el oro es excepcional, como en la vida real. */
+function calcularMedalla(especieKey, edad, garantizada){
+  const r = Math.random();
+  if(garantizada){
+    /* Caza premium: aseguran trofeo, pero sigue habiendo más bronce que plata, y más plata que oro */
+    if(r < 0.04) return 'Oro';
+    if(r < 0.04 + 0.22) return 'Plata';
+    return 'Bronce';
+  }
+  const nivel = calidadTrofeo(especieKey, edad);
+  if(nivel === 'bajo') return null;
+  if(nivel === 'medio'){
+    return r < 0.06 ? 'Bronce' : null;
+  }
+  if(r < 0.017) return 'Oro';
+  if(r < 0.017 + 0.078) return 'Plata';
+  if(r < 0.017 + 0.078 + 0.20) return 'Bronce';
+  return null;
+}
+
+const TEXTOS_LEJOS = [
+  (info,R)=> `Llevas horas recorriendo ${R.terreno}. A media ladera, aparece ${info.artInd} ${info.nombre}, bastante lejos y a contraluz: no lo ves con claridad.`,
+  (info,R)=> `Entre ${R.terreno}, distingues a lo lejos la silueta de ${info.artInd} ${info.nombre}. Está a demasiada distancia para valorarlo bien.`,
+  (info,R)=> `El viento te trae su olor antes de verlo. Cuando por fin lo localizas, ${info.art} ${info.nombre} está muy retirado, casi de perfil.`,
+  (info,R)=> `Entre la niebla y la distancia, apenas distingues a ${info.artInd} ${info.nombre}. No hay forma de valorarlo bien desde aquí.`
+];
+const TEXTOS_CERCA = [
+  (info,R,t)=> `Coronando ${R.terreno}, aparece ${info.artInd} ${info.nombre} a corta distancia. Lo ves perfectamente: es ${t}.`,
+  (info,R,t)=> `Casi sin darte cuenta, ${info.art} ${info.nombre} aparece muy cerca, bien colocado. Se aprecia bien: es ${t}.`,
+  (info,R,t)=> `Tienes suerte: ${info.art} ${info.nombre} sale a un claro, cerca y de costado. Puedes ver que es ${t}.`,
+  (info,R,t)=> `Sin apenas moverte, te encuentras con ${info.artInd} ${info.nombre} a poca distancia. Con esta luz se ve bien: es ${t}.`
+];
+const TEXTOS_MONTERIA_LEJOS = [
+  info => `La rehala se revuelve cerca. Entre la maleza, cruza ${info.artInd} ${info.nombre} tan rápido que no te da tiempo a valorarlo.`,
+  info => `Se oyen ladridos acercándose. De pronto, ${info.artInd} ${info.nombre} sale disparado por delante de tu puesto, sin apenas verlo.`,
+  info => `Un crujido entre la maleza, y ${info.artInd} ${info.nombre} cruza tan rápido que solo alcanzas a intuir su silueta.`,
+  info => `El monte se llena de ladridos. ${cap(info.art)} ${info.nombre} rompe la línea justo por tu puesto, entre la espesura, sin darte tiempo a fijarte bien.`
+];
+const TEXTOS_MONTERIA_CERCA = [
+  (info,t)=> `La rehala lo empuja hacia ti, despacio. ${cap(info.art)} ${info.nombre} sale a un claro, cerca de tu puesto: se ve que es ${t}.`,
+  (info,t)=> `Entre los ladridos, ${info.art} ${info.nombre} se detiene un instante justo delante de ti. Con esta luz se aprecia bien: es ${t}.`,
+  (info,t)=> `Por una vez, la rehala te lo pone fácil: ${info.art} ${info.nombre} cruza despacio y bien visible. Puedes ver que es ${t}.`
+];
+const TEXTOS_REAPARICION_CAMBIO = [
+  (info,t)=> `Vuelves al mismo rincón donde lo dejaste marchar. ${cap(info.art)} ${info.nombre} reaparece: ahora es ${t}.`,
+  (info,t)=> `No lo esperabas, pero ahí está otra vez: ${info.art} ${info.nombre} que dejaste pasar hace tiempo. Ahora es ${t}.`,
+  (info,t)=> `Después de esperar, vuelves a encontrarte con ${info.artInd} ${info.nombre} de aquella vez. Con más años encima, es ${t}.`
+];
+const TEXTOS_REAPARICION_SIGUE = [
+  (info,t)=> `Vuelves al mismo rincón donde lo dejaste marchar. ${cap(info.art)} ${info.nombre} sigue por la zona: sigue siendo ${t}.`,
+  (info,t)=> `Ahí sigue, en el mismo sitio de siempre. No ha cambiado tanto: sigue siendo ${t}.`,
+  (info,t)=> `Lo vuelves a encontrar. El tiempo ha pasado, pero no lo suficiente: sigue siendo ${t}.`
+];
+const RAZONES_NO_TIRAR_LEJOS = [
+  'No lo ves con garantías desde aquí: prefieres no arriesgar un tiro dudoso.',
+  'Así, de lejos, no lo puedes valorar bien. Mejor no tirar.',
+  'El ángulo no es bueno y no quieres jugarte un tiro que puede salir mal.',
+  'Aún no sabes si merece la pena. Prefieres esperar a verlo mejor otro día.'
+];
+const RAZONES_NO_TIRAR_VISTO = [
+  'Lo ves bien, pero decides darle una oportunidad más: prefieres esperar a otro año.',
+  'Es una buena pieza, pero no es la que buscas hoy. Bajas el rifle.',
+  'Te gusta lo que ves, pero no acaba de convencerte del todo. Lo dejas.',
+  'Podrías tirarle sin problema, pero decides dejarlo pasar por esta vez.'
+];
+const RAZONES_DEJAR_PASAR_MONTERIA_FUGAZ = [
+  'No te da tiempo a nada: lo dejas pasar sin arriesgar.',
+  'Pasa tan rápido que prefieres no tirar a lo loco.',
+  'No lo llegas a valorar bien. Bajas el arma, que siga su camino.'
+];
+const RAZONES_DEJAR_PASAR_MONTERIA_VISTO = [
+  'Lo ves bien, pero prefieres no tirar: a lo mejor lo coge otro puesto.',
+  'Aunque lo tienes claro, decides no tirar. No es el día.',
+  'Podrías tirarle sin problema, pero bajas el arma. No te convence.'
+];
+const RAZONES_DEJAR_PASAR_VISITA_LEJOS = [
+  'No lo ves con claridad, y aquí solo vas a tener esta oportunidad: prefieres no arriesgar.',
+  'No te da tiempo a valorarlo bien, y no vas a volver a este coto. Mejor dejarlo.',
+  'Aquí no conoces el terreno ni tienes margen de error. Bajas el arma.'
+];
+const RAZONES_DEJAR_PASAR_VISITA_VISTO = [
+  'No es el trofeo que buscabas hoy, y menos estando de visita. Lo dejas pasar.',
+  'Se ve bien, pero no has venido hasta aquí por una pieza así. Bajas el arma.',
+  'No es una pieza que te compense tirar en un coto que no es el tuyo.'
+];
+const RAZONES_DEJAR_PASAR_SIN_TROFEO_LEJOS = [
+  'No lo ves con garantías, y total, no es una pieza por la que merezca la pena arriesgar.',
+  'No te da tiempo a valorarlo, y tampoco es de las que te interesan especialmente.',
+  'Está demasiado lejos para un tiro seguro, y no es una pieza que te llame la atención.'
+];
+const RAZONES_DEJAR_PASAR_SIN_TROFEO_VISTO = [
+  'Lo ves bien, pero no es una pieza que te interese cobrar hoy.',
+  'No hay nada que valorar en esta: la dejas pasar sin pensarlo mucho.',
+  'La ves con claridad, pero prefieres guardar el cartucho para otra.'
+];
+const TEXTOS_ACIERTO = [
+  info => `Disparas y no falla. ${cap(info.art)} ${info.nombre} queda cobrado.`,
+  info => `El disparo sale limpio. ${cap(info.art)} ${info.nombre} cae en el sitio.`,
+  info => `Aciertas de lleno. ${cap(info.art)} ${info.nombre} no da ni un paso más.`
+];
+const TEXTOS_FALLO = [
+  info => `Disparas, pero fallas. ${cap(info.art)} ${info.nombre} desaparece entre la maleza.`,
+  info => `El tiro se va alto. ${cap(info.art)} ${info.nombre} sale corriendo, ileso.`,
+  info => `Te precipitas y erras. ${cap(info.art)} ${info.nombre} escapa sin mirar atrás.`
+];
+const TEXTOS_ESPANTO = [
+  info => `Un ruido te delata. ${cap(info.art)} ${info.nombre} se espanta y desaparece antes de que puedas hacer nada.`,
+  info => `Cambia el viento en el peor momento. ${cap(info.art)} ${info.nombre} te huele y sale disparado.`,
+  info => `Pisas una rama seca. ${cap(info.art)} ${info.nombre} no espera a comprobar qué ha sido: se va.`
+];
+const TEXTOS_TRAS_ACERCARTE = [
+  (info,t)=> `Consigues acercarte y colocarte mejor, sin que se dé cuenta. Ahora lo ves bien: es ${t}.`,
+  (info,t)=> `Ganas terreno despacio, sin que note nada. Desde aquí se aprecia mejor: es ${t}.`,
+  (info,t)=> `Te acercas agachado, con calma. Ahora sí lo ves con claridad: es ${t}.`
+];
+
+function renderEncuentro(modalidad, especieKey, edad, esReaparicion, posicion, cambioNivel){
+  const info = SPECIES[especieKey];
+  updateHeader(modalidad);
+
+  let title, text;
+  const puedeCrecer = modalidad === 'rececho' && info.crece && !state.regionTemporal;
+  const yaValorado = esReaparicion || posicion === 'cerca' || posicion === 'vista';
+
+  if(posicion === 'vista'){
+    title = 'Lo ves con claridad';
+    text = pick(TEXTOS_TRAS_ACERCARTE)(info, descripcionTrofeo(especieKey, edad));
+  } else if(modalidad === 'monteria'){
+    if(posicion === 'cerca'){
+      title = 'Lo ves bien';
+      text = pick(TEXTOS_MONTERIA_CERCA)(info, descripcionTrofeo(especieKey, edad));
+    } else {
+      title = 'Pasa muy rápido';
+      text = pick(TEXTOS_MONTERIA_LEJOS)(info);
+    }
+  } else if(esReaparicion){
+    title = 'El mismo, otra vez';
+    text = cambioNivel
+      ? pick(TEXTOS_REAPARICION_CAMBIO)(info, descripcionTrofeo(especieKey, edad))
+      : pick(TEXTOS_REAPARICION_SIGUE)(info, descripcionTrofeo(especieKey, edad));
+  } else if(posicion === 'cerca'){
+    title = 'Lo tienes cerca';
+    text = pick(TEXTOS_CERCA)(info, regionActiva(), descripcionTrofeo(especieKey, edad));
+  } else {
+    title = 'Aparece una pieza';
+    text = pick(TEXTOS_LEJOS)(info, regionActiva());
+  }
+  el('event-title').textContent = title;
+  el('event-text').textContent = text;
+  el('turn-log').textContent = '';
+
+  const container = el('choices');
+  container.innerHTML = '';
+
+  const btnDisparar = document.createElement('button');
+  btnDisparar.className = 'choice-btn';
+  btnDisparar.innerHTML = `<span class="tag">Disparar</span>Tirarle ya, tal y como lo tienes`;
+  btnDisparar.addEventListener('click', ()=> resolverDisparo(modalidad, especieKey, edad, (posicion === 'vista' ? 'cerca' : posicion)));
+  container.appendChild(btnDisparar);
+
+  const btnSegunda = document.createElement('button');
+  btnSegunda.className = 'choice-btn';
+  if(puedeCrecer){
+    const razon = yaValorado ? pick(RAZONES_NO_TIRAR_VISTO) : pick(RAZONES_NO_TIRAR_LEJOS);
+    btnSegunda.innerHTML = `<span class="tag">No tirar</span>${razon}`;
+    btnSegunda.addEventListener('click', ()=> resolverAguantar(especieKey, edad));
+  } else if(modalidad === 'monteria'){
+    const razonM = yaValorado ? pick(RAZONES_DEJAR_PASAR_MONTERIA_VISTO) : pick(RAZONES_DEJAR_PASAR_MONTERIA_FUGAZ);
+    btnSegunda.innerHTML = `<span class="tag">Dejar pasar</span>${razonM}`;
+    btnSegunda.addEventListener('click', ()=> resolverDejarPasar());
+  } else if(state.regionTemporal){
+    const razonV = yaValorado ? pick(RAZONES_DEJAR_PASAR_VISITA_VISTO) : pick(RAZONES_DEJAR_PASAR_VISITA_LEJOS);
+    btnSegunda.innerHTML = `<span class="tag">Dejar pasar</span>${razonV}`;
+    btnSegunda.addEventListener('click', ()=> resolverDejarPasar());
+  } else {
+    const razonJ = yaValorado ? pick(RAZONES_DEJAR_PASAR_SIN_TROFEO_VISTO) : pick(RAZONES_DEJAR_PASAR_SIN_TROFEO_LEJOS);
+    btnSegunda.innerHTML = `<span class="tag">Dejar pasar</span>${razonJ}`;
+    btnSegunda.addEventListener('click', ()=> resolverDejarPasar());
+  }
+  container.appendChild(btnSegunda);
+
+  if(posicion === 'lejos'){
+    const btnAcercarse = document.createElement('button');
+    btnAcercarse.className = 'choice-btn';
+    if(modalidad === 'rececho'){
+      btnAcercarse.innerHTML = `<span class="tag">Buscar mejor tiro</span>Acercarte despacio o esperar a que se coloque mejor`;
+    } else {
+      btnAcercarse.innerHTML = `<span class="tag">Valorarlo mejor</span>Aguantar el segundo, intentar verlo mejor antes de que pase`;
+    }
+    btnAcercarse.addEventListener('click', ()=> resolverBuscarMejorTiro(modalidad, especieKey, edad));
+    container.appendChild(btnAcercarse);
+  }
+}
+
+function disableChoices(){
+  document.querySelectorAll('#choices button').forEach(b=> b.disabled = true);
+}
+
+function continuarLance(){
+  if(state.lanceDelAnio === 1){
+    state.lanceDelAnio = 2;
+    irAEncuentro(state.modalidadEsteAnio);
+  } else {
+    nuevoAnio();
+  }
+}
+
+function renderResultado(title, text, detallesHtml){
+  el('event-title').textContent = title;
+  el('event-text').textContent = text;
+  el('turn-log').innerHTML = detallesHtml || '';
+
+  const container = el('choices');
+  container.innerHTML = '';
+  const btn = document.createElement('button');
+  btn.className = 'choice-btn';
+  btn.innerHTML = `<span class="tag">Continuar</span>Seguir con la temporada`;
+  btn.addEventListener('click', ()=> continuarLance());
+  container.appendChild(btn);
+}
+
+function baseHitChance(modalidad, especieKey, posicion){
+  let hitChance = modalidad === 'monteria' ? 0.65 : 0.55;
+  if(['sarrio','rebecoCant','cabraMontes'].includes(especieKey)) hitChance -= 0.1;
+  if(posicion === 'cerca') hitChance = Math.min(hitChance + (modalidad === 'monteria' ? 0.1 : 0.2), 0.92);
+  if(modalidad === 'monteria' && posicion === 'lejos') hitChance -= 0.15;
+  hitChance = Math.max(0.1, Math.min(hitChance + bonusExperiencia() + bonusAcierto(), 0.95));
+  return hitChance;
+}
+
+function resolverDisparoConChance(modalidad, especieKey, edad, hitChance, prefijo){
+  const info = SPECIES[especieKey];
+  const acierto = Math.random() < hitChance;
+  disableChoices();
+
+  if(acierto){
+    const medalla = calcularMedalla(especieKey, edad, state.premiumEsteEncuentro);
+    state.registro.push({ especieKey, zona: regionActiva().name, modalidad, edad, edadCazador: state.edad, medalla });
+    state.piezasEsteAnio += 1;
+    el('num-piezas').textContent = state.registro.length;
+    {
+      const m = { Oro:0, Plata:0, Bronce:0 };
+      state.registro.forEach(k=>{ if(k.medalla) m[k.medalla]++; });
+      el('num-medallas').innerHTML = `🥇 ${m.Oro} &nbsp; 🥈 ${m.Plata} &nbsp; 🥉 ${m.Bronce}`;
+    }
+    const filaMedalla = medalla ? `<div class="row"><span>Medalla</span><span>${medalla}</span></div>` : '';
+    const detalles = `
+      <div class="result-details">
+        <div class="row"><span>Especie</span><span>${cap(info.nombre)}</span></div>
+        <div class="row"><span>Edad calculada</span><span>${edad} años</span></div>
+        <div class="row"><span>Zona</span><span>${regionActiva().name}</span></div>
+        <div class="row"><span>Modalidad</span><span>${modalidad === 'monteria' ? 'Montería' : 'Rececho'}</span></div>
+        ${filaMedalla}
+      </div>
+      <div class="result-tally">Llevas ${state.piezasEsteAnio} pieza${state.piezasEsteAnio===1?'':'s'} cobrada${state.piezasEsteAnio===1?'':'s'} este año.</div>
+    `;
+    const tituloResultado = medalla ? `¡Pieza cobrada! Medalla de ${medalla}` : '¡Pieza cobrada!';
+    renderResultado(tituloResultado, `${prefijo}${pick(TEXTOS_ACIERTO)(info)}`, detalles);
+  } else {
+    renderResultado('Se te escapa', `${prefijo}${pick(TEXTOS_FALLO)(info)}`, '');
+  }
+}
+
+function resolverDisparo(modalidad, especieKey, edad, posicion){
+  resolverDisparoConChance(modalidad, especieKey, edad, baseHitChance(modalidad, especieKey, posicion), '');
+}
+
+function resolverBuscarMejorTiro(modalidad, especieKey, edad){
+  const info = SPECIES[especieKey];
+  disableChoices();
+  const exito = Math.random() < Math.max(0.15, Math.min(0.55 + bonusExperiencia() + bonusSigilo(), 0.88));
+  if(exito){
+    renderEncuentro(modalidad, especieKey, edad, false, 'vista');
+  } else {
+    renderResultado('Se espanta', pick(TEXTOS_ESPANTO)(info), '');
+  }
+}
+
+function resolverAguantar(especieKey, edad){
+  disableChoices();
+  state.enEspera.push({ especieKey, edad: edad + rand(2,4), edadOriginal: edad, anioAgregado: state.edad, diasSinAparecer:0 });
+  renderResultado('No tiras', 'Bajas el rifle. Lo dejas ir, con la duda de si volverás a verlo.', '');
+}
+
+function resolverDejarPasar(){
+  disableChoices();
+  renderResultado('Lo dejas pasar', 'Lo dejas pasar. Puede que otro puesto lo tenga más fácil.', '');
+}
+
+/* ---------- Final de temporada ---------- */
+const TEXTOS_DESPEDIDA = [
+  { title:'Cuelgas la escopeta', text:'Ya no aguantas las jornadas como antes. El cuerpo pide otro ritmo, y decides dejarlo aquí.' },
+  { title:'Es hora de parar', text:'Prefieres pasar más tiempo con la familia que subiendo montes. Cierras tu vida de cazador con esta temporada.' },
+  { title:'El último cartucho', text:'Las rodillas ya no responden como antes. Sabes que esta ha sido tu última temporada de verdad.' },
+  { title:'Momento de retirarse', text:'Ya no te apetece madrugar tanto ni cargar con el rifle cuesta arriba. Decides que es suficiente.' },
+  { title:'Se acaba una etapa', text:'Miras atrás y sientes que ya has vivido lo mejor del monte. Toca disfrutarlo de otra manera.' }
+];
+
+function endGame(){
+  state.ended = true;
+  el('game-screen').classList.add('hidden');
+  el('end-screen').classList.remove('hidden');
+  el('final-continue').classList.remove('hidden');
+  el('final-stats').classList.add('hidden');
+
+  const despedida = pick(TEXTOS_DESPEDIDA);
+  el('end-title').textContent = despedida.title;
+  el('end-text').textContent = despedida.text;
+}
+
+const APODOS_MONTERIA = [
+  'el montero de toda la vida',
+  'un hombre de rehala y ladridos',
+  'de los que nunca faltan a una montería',
+  'siempre puesto fijo en cualquier montería'
+];
+const APODOS_RECECHO = [
+  'el cazador solitario del rececho',
+  'un hombre de monte y paciencia',
+  'de los que prefieren cazar solos, a su ritmo',
+  'un rechazador de los de toda la vida'
+];
+const APODOS_MIXTO = [
+  'un cazador todoterreno, igual de cómodo en el rececho que en la montería',
+  'de los que no le hacen ascos a ninguna modalidad',
+  'un cazador completo, sin favoritismos'
+];
+const APODOS_LEYENDA = [
+  'una leyenda viva de la caza mayor',
+  'el cazador que todos querrían tener al lado en una montería',
+  'de los que hacen historia en el libro de trofeos',
+  'un nombre que va a sonar durante años en la sociedad'
+];
+const APODOS_BUEN_PALMARES = [
+  'un cazador con un palmarés de los buenos',
+  'de los que siempre vuelven con algo que contar',
+  'un cazador de trofeos de verdad'
+];
+const APODOS_SIN_SUERTE = [
+  'el cazador que nunca tuvo suerte',
+  'de los que disfrutan más el monte que la pieza',
+  'más de paseo que de caza',
+  'un cazador paciente, aunque el monte no se lo puso fácil'
+];
+const APODOS_POCAS_PIEZAS = [
+  'un cazador de pocas palabras y pocas piezas',
+  'de los que prefieren calidad a cantidad',
+  'un cazador discreto, sin grandes números'
+];
+
+function calcularApodo(){
+  const total = state.registro.length;
+  if(total === 0) return pick(APODOS_SIN_SUERTE);
+
+  const monteriaCount = state.registro.filter(k=>k.modalidad==='monteria').length;
+  const recechoCount = total - monteriaCount;
+  const oro = state.registro.filter(k=>k.medalla==='Oro').length;
+  const plata = state.registro.filter(k=>k.medalla==='Plata').length;
+  const bronce = state.registro.filter(k=>k.medalla==='Bronce').length;
+
+  if(oro >= 1) return pick(APODOS_LEYENDA);
+  if(plata + bronce >= 3) return pick(APODOS_BUEN_PALMARES);
+  if(total <= 3) return pick(APODOS_POCAS_PIEZAS);
+  if(monteriaCount / total >= 0.75) return pick(APODOS_MONTERIA);
+  if(recechoCount / total >= 0.75) return pick(APODOS_RECECHO);
+  return pick(APODOS_MIXTO);
+}
+
+/* ---------- Clasificación online (Supabase) ----------
+   Rellena estos dos valores con los de TU proyecto de Supabase
+   (Project Settings -> API -> Project URL / anon public key).
+   Instrucciones completas al final de este archivo, en el comentario
+   de después de </html>. */
+const SUPABASE_URL = 'https://TU-PROYECTO.supabase.co';
+const SUPABASE_ANON_KEY = 'TU-CLAVE-ANON-PUBLICA';
+
+function supabaseConfigurado(){
+  return !SUPABASE_URL.includes('TU-PROYECTO') && !SUPABASE_ANON_KEY.includes('TU-CLAVE');
+}
+
+async function cargarHistorial(){
+  if(!supabaseConfigurado()) return null;
+  try{
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/partidas?select=*&order=creado_en.desc&limit=500`, {
+      headers: {
+        'apikey': SUPABASE_ANON_KEY,
+        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+      }
+    });
+    if(!res.ok) return [];
+    const filas = await res.json();
+    return filas.map(f=>({
+      nombre: f.nombre,
+      region: f.region,
+      total: f.total,
+      medallas: { Oro: f.oro||0, Plata: f.plata||0, Bronce: f.bronce||0 },
+      porEspecie: f.por_especie || {}
+    }));
+  } catch(e){ return []; }
+}
+
+async function guardarPartidaEnHistorial(medallas){
+  if(!supabaseConfigurado()) return;
+  try{
+    const porEspecie = {};
+    state.registro.forEach(k=>{ porEspecie[k.especieKey] = (porEspecie[k.especieKey]||0) + 1; });
+    await fetch(`${SUPABASE_URL}/rest/v1/rpc/guardar_partida`, {
+      method: 'POST',
+      headers: {
+        'apikey': SUPABASE_ANON_KEY,
+        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        p_nombre: state.name || 'El cazador',
+        p_region: state.region.name,
+        p_total: state.registro.length,
+        p_oro: medallas.Oro || 0,
+        p_plata: medallas.Plata || 0,
+        p_bronce: medallas.Bronce || 0,
+        p_por_especie: porEspecie
+      })
+    });
+  } catch(e){ /* sin conexión o Supabase no disponible: no se guarda esta partida */ }
+}
+
+function renderRankingRow(container, pos, nombre, valor){
+  const row = document.createElement('div');
+  row.className = 'ranking-row';
+  row.innerHTML = `<span><span class="pos">${pos}.</span>${nombre}</span><span class="valor">${valor}</span>`;
+  container.appendChild(row);
+}
+
+async function renderClasificacionGlobal(){
+  const contenedor = el('ranking-content');
+  contenedor.innerHTML = '';
+  el('ranking-loading').style.display = 'block';
+
+  const historial = await cargarHistorial();
+  el('ranking-loading').style.display = 'none';
+
+  if(historial === null){
+    contenedor.innerHTML = '<p class="flavor" style="text-align:center;">La clasificación online todavía no está configurada en este archivo (faltan los datos de Supabase).</p>';
+    return;
+  }
+  if(historial.length === 0){
+    contenedor.innerHTML = '<p class="flavor" style="text-align:center;">Todavía no hay partidas guardadas. ¡Sé el primero!</p>';
+    return;
+  }
+
+  const bloque = (titulo) => {
+    const div = document.createElement('div');
+    div.className = 'ranking-block';
+    const h2 = document.createElement('h2');
+    h2.textContent = titulo;
+    div.appendChild(h2);
+    contenedor.appendChild(div);
+    return div;
+  };
+
+  /* Por piezas totales */
+  const blPiezas = bloque('Más piezas cazadas (por partida)');
+  historial.slice().sort((a,b)=> b.total - a.total).slice(0,10).forEach((p,i)=>{
+    renderRankingRow(blPiezas, i+1, `${p.nombre} · ${p.region}`, `${p.total} pieza${p.total===1?'':'s'}`);
+  });
+
+  /* Por medallas (puntuación: oro=3, plata=2, bronce=1) */
+  const blMedallas = bloque('Mejor palmarés de medallas');
+  historial.slice()
+    .map(p=>({ ...p, puntos: (p.medallas.Oro||0)*3 + (p.medallas.Plata||0)*2 + (p.medallas.Bronce||0) }))
+    .filter(p=>p.puntos > 0)
+    .sort((a,b)=> b.puntos - a.puntos)
+    .slice(0,10)
+    .forEach((p,i)=>{
+      renderRankingRow(blMedallas, i+1, `${p.nombre} · ${p.region}`, `🥇${p.medallas.Oro||0} 🥈${p.medallas.Plata||0} 🥉${p.medallas.Bronce||0}`);
+    });
+  if(blMedallas.children.length === 1){
+    const vacio = document.createElement('p');
+    vacio.className = 'flavor';
+    vacio.style.textAlign = 'center';
+    vacio.textContent = 'Todavía nadie ha conseguido una medalla.';
+    blMedallas.appendChild(vacio);
+  }
+
+  /* Por especie: quién ha cazado más de cada una, entre todas las partidas */
+  const blEspecies = bloque('Mejor cazador por especie');
+  Object.keys(SPECIES).forEach(key=>{
+    let mejor = null;
+    historial.forEach(p=>{
+      const cantidad = p.porEspecie[key] || 0;
+      if(cantidad > 0 && (!mejor || cantidad > mejor.cantidad)){
+        mejor = { nombre: p.nombre, region: p.region, cantidad };
+      }
+    });
+    if(mejor){
+      const row = document.createElement('div');
+      row.className = 'ranking-row';
+      row.innerHTML = `<span>${cap(SPECIES[key].nombre)} — ${mejor.nombre} · ${mejor.region}</span><span class="valor">${mejor.cantidad}</span>`;
+      blEspecies.appendChild(row);
+    }
+  });
+
+  /* Por territorio: quién ha cazado más piezas en cada zona */
+  const blZonas = bloque('Mejor cazador por zona');
+  REGIONS.forEach(R=>{
+    let mejor = null;
+    historial.forEach(p=>{
+      if(p.region !== R.name) return;
+      if(!mejor || p.total > mejor.total) mejor = p;
+    });
+    if(mejor){
+      const row = document.createElement('div');
+      row.className = 'ranking-row';
+      row.innerHTML = `<span>${R.name} — ${mejor.nombre}</span><span class="valor">${mejor.total} pieza${mejor.total===1?'':'s'}</span>`;
+      blZonas.appendChild(row);
+    }
+  });
+}
+
+function mostrarEstadisticasFinales(){
+  el('final-continue').classList.add('hidden');
+  el('final-stats').classList.remove('hidden');
+
+  el('end-title').textContent = 'Resumen de tu carrera';
+  const apodo = calcularApodo();
+  el('end-text').innerHTML = `<strong>${state.name || 'El cazador'}</strong>: ${apodo}.<br><span style="font-size:14px; color:var(--muted);">Termina su vida de cazador en ${state.region.name}.</span>`;
+
+  const medallas = { Oro:0, Plata:0, Bronce:0 };
+  state.registro.forEach(k=>{ if(k.medalla) medallas[k.medalla]++; });
+  const resumenMedallas = `<br><span style="font-size:14px;">🥇 ${medallas.Oro} &nbsp; 🥈 ${medallas.Plata} &nbsp; 🥉 ${medallas.Bronce}</span>`;
+  el('stats-total').innerHTML = `Piezas cobradas en total: ${state.registro.length}${resumenMedallas}`;
+
+  if(!state.partidaGuardada){
+    guardarPartidaEnHistorial(medallas);
+    state.partidaGuardada = true;
+  }
+
+  const emojiMedalla = { Oro:'🥇', Plata:'🥈', Bronce:'🥉' };
+  const medallasContainer = el('medallas-breakdown');
+  medallasContainer.innerHTML = '';
+  const hayMedallas = state.registro.some(k=>k.medalla);
+  if(hayMedallas){
+    const encabezado = document.createElement('div');
+    encabezado.className = 'stat-label';
+    encabezado.style.margin = '10px 0 8px';
+    encabezado.textContent = 'Piezas con medalla';
+    medallasContainer.appendChild(encabezado);
+  }
+  ['Oro','Plata','Bronce'].forEach(tier=>{
+    const piezas = state.registro.filter(k=>k.medalla === tier);
+    if(piezas.length === 0) return;
+    const details = document.createElement('details');
+    details.className = 'species-group';
+    const summary = document.createElement('summary');
+    summary.innerHTML = `<span>${emojiMedalla[tier]} Medalla de ${tier}</span><span class="count">${piezas.length}</span>`;
+    details.appendChild(summary);
+    piezas.forEach(k=>{
+      const info = SPECIES[k.especieKey];
+      const row = document.createElement('div');
+      row.className = 'kill-item';
+      row.innerHTML = `<span>${cap(info.nombre)} · A los ${k.edadCazador} años · ${k.modalidad === 'monteria' ? 'Montería' : 'Rececho'}</span><span>${k.edad} años (trofeo) · ${k.zona}</span>`;
+      details.appendChild(row);
+    });
+    medallasContainer.appendChild(details);
+  });
+
+  const bySpecies = {};
+  state.registro.forEach(k=>{
+    if(!bySpecies[k.especieKey]) bySpecies[k.especieKey] = [];
+    bySpecies[k.especieKey].push(k);
+  });
+
+  const container = el('species-breakdown');
+  container.innerHTML = '';
+  const keys = Object.keys(bySpecies);
+  if(keys.length === 0){
+    container.innerHTML = '<p class="flavor" style="text-align:center;">No cobraste ninguna pieza esta temporada.</p>';
+    return;
+  }
+  const encabezadoEspecies = document.createElement('div');
+  encabezadoEspecies.className = 'stat-label';
+  encabezadoEspecies.style.margin = '10px 0 8px';
+  encabezadoEspecies.textContent = 'Todas las piezas cazadas';
+  container.appendChild(encabezadoEspecies);
+  keys.forEach(key=>{
+    const info = SPECIES[key];
+    const kills = bySpecies[key];
+    const details = document.createElement('details');
+    details.className = 'species-group';
+    const summary = document.createElement('summary');
+    summary.innerHTML = `<span>${cap(info.nombre)}</span><span class="count">${kills.length}</span>`;
+    details.appendChild(summary);
+    kills.forEach(k=>{
+      const row = document.createElement('div');
+      row.className = 'kill-item';
+      const medallaTxt = k.medalla ? ` · ${emojiMedalla[k.medalla]}` : '';
+      row.innerHTML = `<span>A los ${k.edadCazador} años · ${k.modalidad === 'monteria' ? 'Montería' : 'Rececho'}</span><span>${k.edad} años (trofeo) · ${k.zona}${medallaTxt}</span>`;
+      details.appendChild(row);
+    });
+    container.appendChild(details);
+  });
+}
+
+/* ---------- Enlaces ---------- */
+el('player-name').addEventListener('input', ()=>{
+  if(el('player-name').value.trim()) el('name-error').classList.add('hidden');
+});
+el('btn-start').addEventListener('click', ()=>{
+  const chosenName = el('player-name').value.trim();
+  if(!chosenName){
+    el('name-error').classList.remove('hidden');
+    el('player-name').focus();
+    return;
+  }
+  el('name-error').classList.add('hidden');
+  const chosenRegion = state.region;
+  resetState();
+  state.region = chosenRegion;
+  state.name = chosenName;
+  el('start-screen').classList.add('hidden');
+  el('game-screen').classList.remove('hidden');
+  nuevoAnio();
+});
+
+el('btn-ver-stats').addEventListener('click', ()=> mostrarEstadisticasFinales());
+
+el('btn-ver-ranking').addEventListener('click', ()=>{
+  renderClasificacionGlobal();
+  el('end-screen').classList.add('hidden');
+  el('ranking-screen').classList.remove('hidden');
+});
+
+el('btn-ranking-volver').addEventListener('click', ()=>{
+  el('ranking-screen').classList.add('hidden');
+  el('end-screen').classList.remove('hidden');
+});
+
+el('btn-restart').addEventListener('click', ()=>{
+  el('end-screen').classList.add('hidden');
+  el('region-confirm').classList.add('hidden');
+  document.querySelectorAll('#pins-layer .pin').forEach(p=>p.classList.remove('selected'));
+  el('start-screen').classList.remove('hidden');
+});
+</script>
+</body>
+</html>
+
+<!--
+=====================================================================
+ CÓMO PONER LA CLASIFICACIÓN ONLINE (Supabase + GitHub Pages)
+=====================================================================
+
+1) CREAR EL PROYECTO EN SUPABASE
+   - Ve a https://supabase.com y crea una cuenta gratis.
+   - "New project". Ponle un nombre y una contraseña de base de datos
+     (guárdala, no hace falta para esto pero por si acaso).
+
+2) CREAR LA TABLA
+   - En el panel de Supabase, ve a "SQL Editor" -> "New query".
+   - Pega y ejecuta esto (botón Run):
+
+     create table partidas (
+       id uuid primary key default gen_random_uuid(),
+       nombre text not null unique,
+       region text not null,
+       total int not null default 0,
+       oro int not null default 0,
+       plata int not null default 0,
+       bronce int not null default 0,
+       por_especie jsonb not null default '{}'::jsonb,
+       creado_en timestamptz not null default now()
+     );
+
+     alter table partidas enable row level security;
+
+     create policy "Cualquiera puede leer" on partidas
+       for select using (true);
+
+     -- OJO: a propósito NO hay política de insert/update directa.
+     -- Solo se puede escribir a través de la función de abajo, que
+     -- solo guarda la partida si es mejor que la anterior con ese
+     -- mismo nombre.
+
+     create or replace function guardar_partida(
+       p_nombre text,
+       p_region text,
+       p_total int,
+       p_oro int,
+       p_plata int,
+       p_bronce int,
+       p_por_especie jsonb
+     ) returns void as $$
+     begin
+       insert into partidas (nombre, region, total, oro, plata, bronce, por_especie)
+       values (p_nombre, p_region, p_total, p_oro, p_plata, p_bronce, p_por_especie)
+       on conflict (nombre) do update
+       set region = excluded.region,
+           total = excluded.total,
+           oro = excluded.oro,
+           plata = excluded.plata,
+           bronce = excluded.bronce,
+           por_especie = excluded.por_especie,
+           creado_en = now()
+       where excluded.total > partidas.total;
+     end;
+     $$ language plpgsql security definer;
+
+     grant execute on function guardar_partida to anon;
+
+   Con esto: cada NOMBRE solo puede tener una fila en la clasificación
+   (nombre = unique). Si alguien vuelve a jugar con el mismo nombre,
+   su partida solo sustituye a la guardada si el número de piezas es
+   mayor — si juega peor, no se pierde el récord anterior. Y como no
+   hay política de insert/update directa sobre la tabla, nadie puede
+   escribir en ella salvo a través de esta función, que es la que
+   decide si la partida "gana" o no.
+
+   Esto sube bastante el listón frente a hacer trampas sin login, pero
+   no es infalible: alguien con conocimientos técnicos podría llamar
+   a esta función directamente (por ejemplo con las herramientas de
+   desarrollador del navegador) y mandar un número de piezas inventado
+   muy alto — la función no tiene forma de comprobar que ese número
+   viene de verdad de una partida jugada, porque el juego no tiene un
+   servidor propio que valide las jugadas. Para cerrar eso del todo
+   haría falta un backend que calcule las partidas del lado del
+   servidor, que ya es un proyecto bastante más grande.
+
+   Sobre usar el nombre como identidad: funciona como un identificador
+   simple (cada nombre = una fila, un "récord personal"), pero no es
+   una cuenta de verdad — no hay contraseña. Si dos personas distintas
+   usan el mismo nombre, comparten esa fila (se queda con la mejor
+   partida de las dos). Si en el futuro quieres nombres realmente
+   privados y protegidos, el paso siguiente sería añadir un login
+   (Supabase Authentication) y atar cada fila a ese usuario.
+
+3) COPIAR LA URL Y LA CLAVE
+   - En Supabase, ve a "Project Settings" (el icono de engranaje) -> "API".
+   - Copia el "Project URL" y la clave "anon public".
+
+4) PEGARLOS EN EL ARCHIVO
+   - Abre este archivo (el-lance.html) con un editor de texto.
+   - Busca estas dos líneas (usa Ctrl+F / Cmd+F):
+
+       const SUPABASE_URL = 'https://swywvouyvmjknjuilesw.supabase.co';
+       const SUPABASE_ANON_KEY = 'TU-CLAVE-ANON-PUBLICA';
+
+   - Sustituye los valores por los tuyos, entre comillas, tal cual:
+
+       const SUPABASE_URL = 'https://abcdefghijk.supabase.co';
+       const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN3eXd2b3V5dm1qa25qdWlsZXN3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYyNjM3NzksImV4cCI6MjEwMTgzOTc3OX0.nTowHLDOo7DKKYEKPUZPiljcGaZII_MFlw9jU-xqy7s';
+
+   - Guarda el archivo.
+
+5) SUBIRLO A GITHUB PAGES
+   - Crea un repositorio nuevo en GitHub (puede ser público).
+   - Sube este archivo el-lance.html a la raíz del repositorio
+     (arrastrándolo en la web de GitHub, o con git).
+   - Ve a "Settings" del repositorio -> "Pages".
+   - En "Source", elige la rama (normalmente "main") y la carpeta "/ (root)".
+     Guarda.
+   - Espera un minuto y GitHub te da una URL tipo:
+       https://tu-usuario.github.io/tu-repositorio/el-lance.html
+
+6) LISTO
+   - Comparte esa URL con quien quieras.
+   - Todo el que juegue desde ese enlace, sea cual sea su ordenador o
+     móvil, verá y aportará a la misma clasificación global, porque
+     todos hablan con la misma base de datos de Supabase.
+
+Nota: si algún día quieres cambiar las reglas de quién puede escribir
+(por ejemplo, pedir un login), eso se hace en Supabase, en
+"Authentication" y ajustando las políticas de la tabla — no hace
+falta tocar este archivo salvo para añadir el login en el propio juego.
+=====================================================================
+-->
