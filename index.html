@@ -418,7 +418,7 @@
   <!-- CLASIFICACIÓN GLOBAL (guardada en este navegador) -->
   <div id="ranking-screen" class="hidden">
     <div class="title-block">
-      <div class="kicker">Historial de este navegador</div>
+      <div class="kicker">Clasificación online</div>
       <h1>Clasificación</h1>
     </div>
     <div class="card">
@@ -1503,8 +1503,8 @@ function calcularApodo(){
    (Project Settings -> API -> Project URL / anon public key).
    Instrucciones completas al final de este archivo, en el comentario
    de después de </html>. */
-const SUPABASE_URL = 'https://TU-PROYECTO.supabase.co';
-const SUPABASE_ANON_KEY = 'TU-CLAVE-ANON-PUBLICA';
+const SUPABASE_URL = 'https://swywvouyvmjknjuilesw.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN3eXd2b3V5dm1qa25qdWlsZXN3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYyNjM3NzksImV4cCI6MjEwMTgzOTc3OX0.nTowHLDOo7DKKYEKPUZPiljcGaZII_MFlw9jU-xqy7s ';
 
 function supabaseConfigurado(){
   return !SUPABASE_URL.includes('TU-PROYECTO') && !SUPABASE_ANON_KEY.includes('TU-CLAVE');
@@ -1778,130 +1778,3 @@ el('btn-restart').addEventListener('click', ()=>{
 </html>
 
 <!--
-=====================================================================
- CÓMO PONER LA CLASIFICACIÓN ONLINE (Supabase + GitHub Pages)
-=====================================================================
-
-1) CREAR EL PROYECTO EN SUPABASE
-   - Ve a https://supabase.com y crea una cuenta gratis.
-   - "New project". Ponle un nombre y una contraseña de base de datos
-     (guárdala, no hace falta para esto pero por si acaso).
-
-2) CREAR LA TABLA
-   - En el panel de Supabase, ve a "SQL Editor" -> "New query".
-   - Pega y ejecuta esto (botón Run):
-
-     create table partidas (
-       id uuid primary key default gen_random_uuid(),
-       nombre text not null unique,
-       region text not null,
-       total int not null default 0,
-       oro int not null default 0,
-       plata int not null default 0,
-       bronce int not null default 0,
-       por_especie jsonb not null default '{}'::jsonb,
-       creado_en timestamptz not null default now()
-     );
-
-     alter table partidas enable row level security;
-
-     create policy "Cualquiera puede leer" on partidas
-       for select using (true);
-
-     -- OJO: a propósito NO hay política de insert/update directa.
-     -- Solo se puede escribir a través de la función de abajo, que
-     -- solo guarda la partida si es mejor que la anterior con ese
-     -- mismo nombre.
-
-     create or replace function guardar_partida(
-       p_nombre text,
-       p_region text,
-       p_total int,
-       p_oro int,
-       p_plata int,
-       p_bronce int,
-       p_por_especie jsonb
-     ) returns void as $$
-     begin
-       insert into partidas (nombre, region, total, oro, plata, bronce, por_especie)
-       values (p_nombre, p_region, p_total, p_oro, p_plata, p_bronce, p_por_especie)
-       on conflict (nombre) do update
-       set region = excluded.region,
-           total = excluded.total,
-           oro = excluded.oro,
-           plata = excluded.plata,
-           bronce = excluded.bronce,
-           por_especie = excluded.por_especie,
-           creado_en = now()
-       where excluded.total > partidas.total;
-     end;
-     $$ language plpgsql security definer;
-
-     grant execute on function guardar_partida to anon;
-
-   Con esto: cada NOMBRE solo puede tener una fila en la clasificación
-   (nombre = unique). Si alguien vuelve a jugar con el mismo nombre,
-   su partida solo sustituye a la guardada si el número de piezas es
-   mayor — si juega peor, no se pierde el récord anterior. Y como no
-   hay política de insert/update directa sobre la tabla, nadie puede
-   escribir en ella salvo a través de esta función, que es la que
-   decide si la partida "gana" o no.
-
-   Esto sube bastante el listón frente a hacer trampas sin login, pero
-   no es infalible: alguien con conocimientos técnicos podría llamar
-   a esta función directamente (por ejemplo con las herramientas de
-   desarrollador del navegador) y mandar un número de piezas inventado
-   muy alto — la función no tiene forma de comprobar que ese número
-   viene de verdad de una partida jugada, porque el juego no tiene un
-   servidor propio que valide las jugadas. Para cerrar eso del todo
-   haría falta un backend que calcule las partidas del lado del
-   servidor, que ya es un proyecto bastante más grande.
-
-   Sobre usar el nombre como identidad: funciona como un identificador
-   simple (cada nombre = una fila, un "récord personal"), pero no es
-   una cuenta de verdad — no hay contraseña. Si dos personas distintas
-   usan el mismo nombre, comparten esa fila (se queda con la mejor
-   partida de las dos). Si en el futuro quieres nombres realmente
-   privados y protegidos, el paso siguiente sería añadir un login
-   (Supabase Authentication) y atar cada fila a ese usuario.
-
-3) COPIAR LA URL Y LA CLAVE
-   - En Supabase, ve a "Project Settings" (el icono de engranaje) -> "API".
-   - Copia el "Project URL" y la clave "anon public".
-
-4) PEGARLOS EN EL ARCHIVO
-   - Abre este archivo (el-lance.html) con un editor de texto.
-   - Busca estas dos líneas (usa Ctrl+F / Cmd+F):
-
-       const SUPABASE_URL = 'https://swywvouyvmjknjuilesw.supabase.co';
-       const SUPABASE_ANON_KEY = 'TU-CLAVE-ANON-PUBLICA';
-
-   - Sustituye los valores por los tuyos, entre comillas, tal cual:
-
-       const SUPABASE_URL = 'https://abcdefghijk.supabase.co';
-       const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN3eXd2b3V5dm1qa25qdWlsZXN3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYyNjM3NzksImV4cCI6MjEwMTgzOTc3OX0.nTowHLDOo7DKKYEKPUZPiljcGaZII_MFlw9jU-xqy7s';
-
-   - Guarda el archivo.
-
-5) SUBIRLO A GITHUB PAGES
-   - Crea un repositorio nuevo en GitHub (puede ser público).
-   - Sube este archivo el-lance.html a la raíz del repositorio
-     (arrastrándolo en la web de GitHub, o con git).
-   - Ve a "Settings" del repositorio -> "Pages".
-   - En "Source", elige la rama (normalmente "main") y la carpeta "/ (root)".
-     Guarda.
-   - Espera un minuto y GitHub te da una URL tipo:
-       https://tu-usuario.github.io/tu-repositorio/el-lance.html
-
-6) LISTO
-   - Comparte esa URL con quien quieras.
-   - Todo el que juegue desde ese enlace, sea cual sea su ordenador o
-     móvil, verá y aportará a la misma clasificación global, porque
-     todos hablan con la misma base de datos de Supabase.
-
-Nota: si algún día quieres cambiar las reglas de quién puede escribir
-(por ejemplo, pedir un login), eso se hace en Supabase, en
-"Authentication" y ajustando las políticas de la tabla — no hace
-falta tocar este archivo salvo para añadir el login en el propio juego.
-=====================================================================
--->
